@@ -1,7 +1,9 @@
 package com.prashantrose.controller;
 
 import com.prashantrose.config.AppProperties;
-import com.prashantrose.dto.AuthDtos.*;
+import com.prashantrose.dto.AuthDtos.AuthStatusResponse;
+import com.prashantrose.dto.AuthDtos.AuthSuccessResponse;
+import com.prashantrose.dto.AuthDtos.LoginRequest;
 import com.prashantrose.security.JwtAuthenticationFilter;
 import com.prashantrose.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,31 +42,15 @@ public class AuthController {
         return ResponseEntity.ok(authService.getStatus(authenticated));
     }
 
-    @PostMapping("/request-otp")
-    public ResponseEntity<OtpRequestResponse> requestOtp(
-            @Valid @RequestBody RequestOtpRequest request,
-            HttpServletRequest httpRequest) {
-        String ip = extractClientIp(httpRequest);
-        String ua = httpRequest.getHeader("User-Agent");
-        return ResponseEntity.ok(authService.requestOtp(request.mobileNumber(), ip, ua));
-    }
-
-    @PostMapping("/verify-otp")
-    public ResponseEntity<AuthSuccessResponse> verifyOtp(
-            @Valid @RequestBody VerifyOtpRequest request,
+    @PostMapping("/login")
+    public ResponseEntity<AuthSuccessResponse> login(
+            @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         String ip = extractClientIp(httpRequest);
-        String ua = httpRequest.getHeader("User-Agent");
-        String jwt = authService.verifyOtpAndCreateJwt(request.mobileNumber(), request.otp(), ip, ua);
+        String jwt = authService.login(request.mobileNumber(), request.password(), ip);
 
-        ResponseCookie cookie = ResponseCookie.from(appProperties.getJwt().getCookieName(), jwt)
-                .httpOnly(true)
-                .secure(appProperties.getJwt().isCookieSecure())
-                .path("/")
-                .sameSite("Lax")
-                .maxAge(Duration.ofMillis(appProperties.getJwt().getExpirationMs()))
-                .build();
+        ResponseCookie cookie = buildAuthCookie(jwt, Duration.ofMillis(appProperties.getJwt().getExpirationMs()));
         httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
         return ResponseEntity.ok(new AuthSuccessResponse(
@@ -81,16 +67,26 @@ public class AuthController {
         String token = jwtAuthenticationFilter.extractToken(httpRequest);
         authService.logout(token, extractClientIp(httpRequest));
 
-        ResponseCookie clearCookie = ResponseCookie.from(appProperties.getJwt().getCookieName(), "")
-                .httpOnly(true)
-                .secure(appProperties.getJwt().isCookieSecure())
-                .path("/")
-                .sameSite("Lax")
-                .maxAge(0)
-                .build();
+        ResponseCookie clearCookie = buildAuthCookie("", Duration.ZERO);
         httpResponse.addHeader(HttpHeaders.SET_COOKIE, clearCookie.toString());
 
         return ResponseEntity.ok(Map.of("message", "You have been logged out securely."));
+    }
+
+    private ResponseCookie buildAuthCookie(String value, Duration maxAge) {
+        boolean secure = appProperties.getJwt().isCookieSecure();
+        String configuredSameSite = appProperties.getJwt().getCookieSameSite();
+        String sameSite = (configuredSameSite != null && !configuredSameSite.isBlank())
+                ? configuredSameSite.trim()
+                : (secure ? "None" : "Lax");
+
+        return ResponseCookie.from(appProperties.getJwt().getCookieName(), value)
+                .httpOnly(true)
+                .secure(secure)
+                .path("/")
+                .sameSite(sameSite)
+                .maxAge(maxAge)
+                .build();
     }
 
     private String extractClientIp(HttpServletRequest request) {

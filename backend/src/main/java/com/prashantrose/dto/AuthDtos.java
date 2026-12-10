@@ -1,37 +1,22 @@
 package com.prashantrose.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 
 public class AuthDtos {
 
-    public record RequestOtpRequest(
-            @NotBlank(message = "Mobile number is required.")
-            String mobileNumber
-    ) {}
-
-    public record VerifyOtpRequest(
+    public record LoginRequest(
             @NotBlank(message = "Mobile number is required.")
             String mobileNumber,
 
-            @NotBlank(message = "OTP is required.")
-            @Pattern(regexp = "^[0-9]{6}$", message = "OTP must be a 6-digit number.")
-            String otp
+            @NotBlank(message = "Password is required.")
+            String password
     ) {}
 
     public record AuthStatusResponse(
             boolean authenticated,
             String ownerName,
             String maskedMobile,
-            boolean smsConfigured,
-            String smsProvider,
-            String setupStatus
-    ) {}
-
-    public record OtpRequestResponse(
-            String message,
-            int expiresInSeconds,
-            int cooldownSeconds
+            boolean passwordConfigured
     ) {}
 
     public record AuthSuccessResponse(

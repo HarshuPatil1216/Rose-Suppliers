@@ -17,8 +17,11 @@ public class OwnerUser {
     @Column(name = "mobile_number", nullable = false, unique = true, length = 20)
     private String mobileNumber;
 
-    @Column(name = "failed_otp_attempts", nullable = false)
-    private int failedOtpAttempts = 0;
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts = 0;
 
     @Column(name = "locked_until")
     private Instant lockedUntil;
@@ -42,8 +45,10 @@ public class OwnerUser {
     public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
     public String getMobileNumber() { return mobileNumber; }
     public void setMobileNumber(String mobileNumber) { this.mobileNumber = mobileNumber; }
-    public int getFailedOtpAttempts() { return failedOtpAttempts; }
-    public void setFailedOtpAttempts(int failedOtpAttempts) { this.failedOtpAttempts = failedOtpAttempts; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public int getFailedLoginAttempts() { return failedLoginAttempts; }
+    public void setFailedLoginAttempts(int failedLoginAttempts) { this.failedLoginAttempts = failedLoginAttempts; }
     public Instant getLockedUntil() { return lockedUntil; }
     public void setLockedUntil(Instant lockedUntil) { this.lockedUntil = lockedUntil; }
     public Instant getLastLoginAt() { return lastLoginAt; }

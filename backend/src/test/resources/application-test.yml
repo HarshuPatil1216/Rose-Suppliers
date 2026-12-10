@@ -15,15 +15,12 @@ app:
   owner:
     name: Prashant Udagire
     mobile-number: "+919067758245"
+    password: "TestOwnerPassword#2026"
   jwt:
     secret: test-only-secret-key-at-least-64-characters-long-for-hmac-sha-256-signing
     expiration-ms: 3600000
     cookie-secure: false
-  otp:
-    expiry-minutes: 5
-    resend-cooldown-seconds: 60
-    max-requests-per-hour: 10
-    max-verify-attempts: 3
+  auth:
+    max-failed-attempts: 3
     lockout-minutes: 15
-  sms:
-    provider: NONE
+    max-requests-per-minute: 30

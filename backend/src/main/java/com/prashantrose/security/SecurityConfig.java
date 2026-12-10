@@ -75,7 +75,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
-                .requestMatchers("/api/auth/status", "/api/auth/request-otp", "/api/auth/verify-otp").permitAll()
+                .requestMatchers("/api/auth/status", "/api/auth/login").permitAll()
                 .requestMatchers("/api/**").hasRole("OWNER")
                 .anyRequest().denyAll()
             )

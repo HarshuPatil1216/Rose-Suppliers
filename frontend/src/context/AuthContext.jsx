@@ -9,9 +9,7 @@ export function AuthProvider({ children }) {
     authenticated: false,
     ownerName: 'Prashant Udagire',
     maskedMobile: '+91 *****8245',
-    smsConfigured: false,
-    smsProvider: 'NONE',
-    setupStatus: 'SETUP_PENDING',
+    passwordConfigured: true,
   });
 
   const refreshAuth = useCallback(async () => {
@@ -27,6 +25,15 @@ export function AuthProvider({ children }) {
     refreshAuth();
   }, [refreshAuth]);
 
+  const login = useCallback(
+    async (mobileNumber, password) => {
+      const data = await apiPost('/auth/login', { mobileNumber, password });
+      await refreshAuth();
+      return data;
+    },
+    [refreshAuth]
+  );
+
   const logout = useCallback(async () => {
     try {
       await apiPost('/auth/logout', {});
@@ -36,7 +43,7 @@ export function AuthProvider({ children }) {
   }, [refreshAuth]);
 
   return (
-    <AuthContext.Provider value={{ ...status, refreshAuth, logout }}>
+    <AuthContext.Provider value={{ ...status, refreshAuth, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

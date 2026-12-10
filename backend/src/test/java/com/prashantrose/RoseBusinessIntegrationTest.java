@@ -2,9 +2,7 @@ package com.prashantrose;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.prashantrose.service.SmsGatewayService;
 import jakarta.servlet.http.Cookie;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -12,16 +10,11 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -33,91 +26,65 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class RoseBusinessIntegrationTest {
 
-    @TestConfiguration
-    static class TestSmsConfig {
-        static final AtomicReference<String> LAST_OTP = new AtomicReference<>();
-
-        @Bean
-        @Primary
-        SmsGatewayService testSmsGatewayService() {
-            return new SmsGatewayService() {
-                @Override
-                public boolean isConfigured() {
-                    return true;
-                }
-
-                @Override
-                public String getProviderName() {
-                    return "TEST_MOCK";
-                }
-
-                @Override
-                public void sendOtp(String mobileNumber, String otp, int expiryMinutes) {
-                    LAST_OTP.set(otp);
-                }
-            };
-        }
-    }
-
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
 
-    @BeforeEach
-    void clearOtp() {
-        TestSmsConfig.LAST_OTP.set(null);
-    }
-
     @Test
     @Order(1)
-    void rejectsUnauthorizedMobileAndUnauthenticatedApiAccess() throws Exception {
+    void rejectsUnauthorizedMobileIncorrectPasswordAndUnauthenticatedAccess() throws Exception {
         // Unauthenticated API access must return 401
         mockMvc.perform(get("/api/dashboard"))
                 .andExpect(status().isUnauthorized());
 
-        // Non-owner mobile number must be rejected with 403
+        // Old OTP endpoints must not be open
         mockMvc.perform(post("/api/auth/request-otp")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"+919999999999\"}"))
+                        .content("{\"mobileNumber\":\"+919067758245\"}"))
+                .andExpect(status().isUnauthorized());
+
+        // Non-owner mobile number must be rejected with 403
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mobileNumber\":\"+919999999999\",\"password\":\"TestOwnerPassword#2026\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED_MOBILE"));
+
+        // Incorrect password must be rejected with 401
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mobileNumber\":\"+91 90677 58245\",\"password\":\"WrongPassword123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
     }
 
     @Test
     @Order(2)
     @DirtiesContext
-    void fullOwnerOtpLoginAndEndToEndBusinessWorkflow() throws Exception {
-        // 1. Request OTP for registered owner mobile number
-        mockMvc.perform(post("/api/auth/request-otp")
+    void fullOwnerPasswordLoginAndEndToEndBusinessWorkflow() throws Exception {
+        // 1. Login with owner mobile number and configured password
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"+91 90677 58245\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.expiresInSeconds").value(300));
-
-        String otp = TestSmsConfig.LAST_OTP.get();
-        assertThat(otp).matches("^[0-9]{6}$");
-
-        // 2. Verify OTP and obtain HttpOnly auth cookie
-        MvcResult loginResult = mockMvc.perform(post("/api/auth/verify-otp")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"9067758245\",\"otp\":\"" + otp + "\"}"))
+                        .content("{\"mobileNumber\":\"+91 90677 58245\",\"password\":\"TestOwnerPassword#2026\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ownerName").value("Prashant Udagire"))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
                 .andReturn();
 
         Cookie authCookie = loginResult.getResponse().getCookie("PRS_AUTH_TOKEN");
         assertThat(authCookie).isNotNull();
         assertThat(authCookie.isHttpOnly()).isTrue();
 
-        // 3. Reusing the same OTP must fail (single-use)
-        mockMvc.perform(post("/api/auth/verify-otp")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"+919067758245\",\"otp\":\"" + otp + "\"}"))
-                .andExpect(status().isUnauthorized());
+        // 2. Auth status reports authenticated without leaking secrets
+        mockMvc.perform(get("/api/auth/status").cookie(authCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.authenticated").value(true))
+                .andExpect(jsonPath("$.passwordConfigured").value(true))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
 
-        // 4. Create a Shop
+        // 3. Create a Shop
         MvcResult shopRes = mockMvc.perform(post("/api/shops")
                         .cookie(authCookie)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -135,7 +102,7 @@ class RoseBusinessIntegrationTest {
 
         long shopId = objectMapper.readTree(shopRes.getResponse().getContentAsString()).get("id").asLong();
 
-        // 5. Record a Multi-Item Sale (5000 total, 3000 paid -> 2000 remaining)
+        // 4. Record a Multi-Item Sale (5000 total, 3000 paid -> 2000 remaining)
         MvcResult saleRes = mockMvc.perform(post("/api/sales")
                         .cookie(authCookie)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -161,14 +128,14 @@ class RoseBusinessIntegrationTest {
         JsonNode saleJson = objectMapper.readTree(saleRes.getResponse().getContentAsString());
         long invoiceId = saleJson.get("invoiceId").asLong();
 
-        // 6. Download Invoice PDF
+        // 5. Download Invoice PDF
         byte[] pdfBytes = mockMvc.perform(get("/api/invoices/" + invoiceId + "/pdf").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF))
                 .andReturn().getResponse().getContentAsByteArray();
         assertThat(pdfBytes.length).isGreaterThan(500);
 
-        // 7. Record subsequent Payment of 2000 -> Invoice becomes PAID
+        // 6. Record subsequent Payment of 2000 -> Invoice becomes PAID
         mockMvc.perform(post("/api/payments")
                         .cookie(authCookie)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -188,7 +155,7 @@ class RoseBusinessIntegrationTest {
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"))
                 .andExpect(jsonPath("$.remainingBalance").value(0.00));
 
-        // 8. Medicine catalog + purchase + usage, plus separate Expense -> verify no double counting
+        // 7. Medicine catalog + purchase + usage, plus separate Expense -> verify no double counting
         MvcResult medRes = mockMvc.perform(post("/api/medicines")
                         .cookie(authCookie)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -222,7 +189,7 @@ class RoseBusinessIntegrationTest {
                                 """))
                 .andExpect(status().isOk());
 
-        // 9. Verify Profit & Loss: Sales = 5000, Expenses = 900 + 600 = 1500, Net Profit = 3500
+        // 8. Verify Profit & Loss: Sales = 5000, Expenses = 900 + 600 = 1500, Net Profit = 3500
         mockMvc.perform(get("/api/reports/profit-loss").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalSales").value(5000.00))
@@ -232,6 +199,11 @@ class RoseBusinessIntegrationTest {
                 .andExpect(jsonPath("$.totalOtherExpenses").value(600.00))
                 .andExpect(jsonPath("$.totalExpenses").value(1500.00))
                 .andExpect(jsonPath("$.netProfitOrLoss").value(3500.00));
+
+        // 9. Verify Dashboard API still works cleanly
+        mockMvc.perform(get("/api/dashboard").cookie(authCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.todayTotalSales").value(5000.00));
 
         // 10. Verify Excel and PDF Report exports
         byte[] xlsxBytes = mockMvc.perform(get("/api/reports/export/excel").cookie(authCookie))
@@ -264,7 +236,6 @@ class RoseBusinessIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.finalAmount").value(4800.00));
 
-        // 5000 total paid (3000 initial + 2000 subsequent) - 4800 sale = -200.00 closing balance
         mockMvc.perform(get("/api/shops/" + shopId + "/ledger").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.closingBalance").value(-200.00));
@@ -295,32 +266,26 @@ class RoseBusinessIntegrationTest {
     @Test
     @Order(3)
     @DirtiesContext
-    void enforcesOtpCooldownAndLockoutOnWrongAttempts() throws Exception {
-        // Request first OTP
-        mockMvc.perform(post("/api/auth/request-otp")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"+919067758245\"}"))
-                .andExpect(status().isOk());
-
-        // Immediate resend blocked by 60s cooldown
-        mockMvc.perform(post("/api/auth/request-otp")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"+919067758245\"}"))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.code").value("OTP_COOLDOWN"));
-
-        // 3 wrong OTP attempts lock the owner account (maxVerifyAttempts=3 in test config)
+    void enforcesTemporaryLockoutAfterRepeatedWrongPasswordAttempts() throws Exception {
+        // 3 wrong password attempts lock the owner account (maxFailedAttempts=3 in test config)
         for (int i = 0; i < 2; i++) {
-            mockMvc.perform(post("/api/auth/verify-otp")
+            mockMvc.perform(post("/api/auth/login")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"mobileNumber\":\"+919067758245\",\"otp\":\"000000\"}"))
+                            .content("{\"mobileNumber\":\"+919067758245\",\"password\":\"WrongPassword\"}"))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.code").value("INVALID_OTP"));
+                    .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
         }
 
-        mockMvc.perform(post("/api/auth/verify-otp")
+        mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"mobileNumber\":\"+919067758245\",\"otp\":\"000000\"}"))
+                        .content("{\"mobileNumber\":\"+919067758245\",\"password\":\"WrongPassword\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));
+
+        // Even correct password is blocked while account is locked
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mobileNumber\":\"+919067758245\",\"password\":\"TestOwnerPassword#2026\"}"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));
     }
