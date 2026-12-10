@@ -1,0 +1,39 @@
+name: Render Backend Health Check
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+      timezone: 'Asia/Kolkata'
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    name: Ping Render Actuator Health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check backend health endpoint
+        run: |
+          URL="https://prashant-rose-backend.onrender.com/actuator/health"
+          RESPONSE=$(curl -sS \
+            --connect-timeout 15 \
+            --max-time 60 \
+            --retry 3 \
+            --retry-delay 10 \
+            --retry-all-errors \
+            -w "\n%{http_code}" \
+            "$URL")
+
+          HTTP_STATUS=$(printf '%s\n' "$RESPONSE" | tail -n 1)
+          BODY=$(printf '%s\n' "$RESPONSE" | sed '$d')
+
+          echo "HTTP Status: $HTTP_STATUS"
+          echo "Response Body: $BODY"
+
+          if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then
+            echo "Health check failed with HTTP status $HTTP_STATUS"
+            exit 1
+          fi
+
+          echo "Render backend health check succeeded."
