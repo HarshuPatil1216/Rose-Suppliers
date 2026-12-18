@@ -36,7 +36,11 @@ public class AuthController {
     }
 
     @GetMapping("/status")
-    public ResponseEntity<AuthStatusResponse> status(Authentication authentication) {
+    public ResponseEntity<AuthStatusResponse> status(
+            Authentication authentication,
+            HttpServletResponse httpResponse) {
+        httpResponse.setHeader(HttpHeaders.CACHE_CONTROL, "no-store, no-cache, must-revalidate, max-age=0");
+        httpResponse.setHeader(HttpHeaders.PRAGMA, "no-cache");
         boolean authenticated = authentication != null && authentication.isAuthenticated()
                 && !"anonymousUser".equals(authentication.getPrincipal());
         return ResponseEntity.ok(authService.getStatus(authenticated));
@@ -76,9 +80,10 @@ public class AuthController {
     private ResponseCookie buildAuthCookie(String value, Duration maxAge) {
         boolean secure = appProperties.getJwt().isCookieSecure();
         String configuredSameSite = appProperties.getJwt().getCookieSameSite();
+        // Default to Lax (first-party safe on iOS Safari ITP via Vercel same-origin /api proxy)
         String sameSite = (configuredSameSite != null && !configuredSameSite.isBlank())
                 ? configuredSameSite.trim()
-                : (secure ? "None" : "Lax");
+                : "Lax";
 
         return ResponseCookie.from(appProperties.getJwt().getCookieName(), value)
                 .httpOnly(true)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Download, FileSpreadsheet } from 'lucide-react';
 import { apiDownload, apiGet } from '../lib/api';
-import { formatDate, formatINR, formatQty, labelize, todayISO } from '../lib/format';
+import { formatDate, formatINR, formatLocalISO, formatQty, labelize, todayISO } from '../lib/format';
 import { useToast } from '../context/ToastContext';
 
 export default function ReportsPage() {
@@ -26,7 +26,7 @@ export default function ReportsPage() {
     } else if (p === 'WEEKLY') {
       const start = new Date(now);
       start.setDate(now.getDate() - 6);
-      setFromDate(start.toISOString().slice(0, 10));
+      setFromDate(formatLocalISO(start));
       setToDate(today);
     } else if (p === 'MONTHLY') {
       setFromDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`);
@@ -81,18 +81,18 @@ export default function ReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
             Business Reports & Exports
           </h1>
           <p className="text-sm text-zinc-500 mt-0.5">
             Daily, weekly, monthly, and yearly breakdowns by shop, rose product, expense, and payment method.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:flex gap-2">
           <button
             type="button"
             onClick={handleExportExcel}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0E2E5] bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 hover:bg-emerald-50 hover:text-emerald-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#F0E2E5] bg-white px-3.5 py-2.5 sm:py-2 text-sm font-medium text-zinc-800 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
             <span>Export Excel</span>
@@ -100,7 +100,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={handleExportPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rosebrand-700 px-4 py-2.5 sm:py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
           >
             <Download className="h-4 w-4" />
             <span>Export PDF</span>
@@ -109,7 +109,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Period Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F0E2E5] bg-white p-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-[#F0E2E5] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           {['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'CUSTOM'].map((p) => (
             <button
@@ -126,7 +126,7 @@ export default function ReportsPage() {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
           <input
             type="date"
             value={fromDate}
@@ -134,9 +134,8 @@ export default function ReportsPage() {
               setPreset('CUSTOM');
               setFromDate(e.target.value);
             }}
-            className="rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs"
+            className="w-full min-w-0 rounded-lg border border-zinc-200 px-2.5 py-2 md:py-1.5 text-xs"
           />
-          <span className="text-xs text-zinc-400">to</span>
           <input
             type="date"
             value={toDate}
@@ -144,7 +143,7 @@ export default function ReportsPage() {
               setPreset('CUSTOM');
               setToDate(e.target.value);
             }}
-            className="rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs"
+            className="w-full min-w-0 rounded-lg border border-zinc-200 px-2.5 py-2 md:py-1.5 text-xs"
           />
         </div>
       </div>
@@ -152,7 +151,7 @@ export default function ReportsPage() {
       {report && (
         <>
           {/* Period Summary Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl border border-[#F0E2E5] bg-white p-4">
               <div className="text-xs font-medium text-zinc-500">Period Sales</div>
               <div className="mt-1 text-xl font-bold text-zinc-900 tabular-nums">
@@ -186,7 +185,7 @@ export default function ReportsPage() {
           </div>
 
           {/* Report Tabs */}
-          <div className="flex border-b border-[#F0E2E5] gap-6 overflow-x-auto">
+          <div className="flex border-b border-[#F0E2E5] gap-5 sm:gap-6 overflow-x-auto">
             {[
               { key: 'SHOPS', label: 'Shop-Wise Report' },
               { key: 'PRODUCTS', label: 'Product-Wise Report' },
@@ -214,7 +213,7 @@ export default function ReportsPage() {
               <div className="p-8 text-center text-sm text-zinc-500">Generating report...</div>
             ) : tab === 'SHOPS' ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[520px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
                       <th className="py-3 px-5">Shop Name</th>
@@ -248,7 +247,7 @@ export default function ReportsPage() {
               </div>
             ) : tab === 'PRODUCTS' ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[480px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
                       <th className="py-3 px-5">Rose Product</th>
@@ -284,7 +283,7 @@ export default function ReportsPage() {
               </div>
             ) : tab === 'PAYMENTS' ? (
               <div className="divide-y divide-zinc-100">
-                <div className="p-4 bg-[#FFF9FA] flex flex-wrap gap-6 text-sm">
+                <div className="p-4 bg-[#FFF9FA] flex flex-wrap gap-4 sm:gap-6 text-sm">
                   {report.paymentMethodReport.map((m) => (
                     <div key={m.category}>
                       <span className="text-zinc-500">{labelize(m.category)}: </span>
@@ -293,7 +292,7 @@ export default function ReportsPage() {
                   ))}
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm min-w-[520px]">
                     <thead>
                       <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
                         <th className="py-3 px-5">Date</th>
@@ -321,7 +320,7 @@ export default function ReportsPage() {
               </div>
             ) : tab === 'EXPENSES' ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[540px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
                       <th className="py-3 px-5">Date</th>
@@ -363,7 +362,7 @@ export default function ReportsPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[500px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
                       <th className="py-3 px-5">Date</th>

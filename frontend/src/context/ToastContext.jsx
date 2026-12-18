@@ -21,7 +21,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
+      <div className="no-print fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto sm:right-4 sm:w-96 z-50 flex flex-col gap-2">
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -36,11 +36,11 @@ export function ToastProvider({ children }) {
             ) : (
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
             )}
-            <span className="flex-1 leading-snug">{t.message}</span>
+            <span className="flex-1 leading-snug break-words">{t.message}</span>
             <button
               type="button"
               onClick={() => dismiss(t.id)}
-              className="text-zinc-400 hover:text-zinc-700"
+              className="text-zinc-400 hover:text-zinc-700 p-0.5"
               aria-label="Dismiss notification"
             >
               <X className="h-4 w-4" />

@@ -3,10 +3,36 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: #fff9fa;
     color: #18181b;
+    -webkit-tap-highlight-color: rgba(190, 18, 60, 0.12);
+  }
+
+  /* Prevent iOS Safari from auto-zooming when focusing inputs smaller than 16px */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Prevent iOS Safari date/time inputs from overflowing narrow flex/grid containers */
+  input[type='date'],
+  input[type='time'] {
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: #ffffff;
   }
 
   .tabular-nums {

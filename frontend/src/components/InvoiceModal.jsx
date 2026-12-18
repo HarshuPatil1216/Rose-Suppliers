@@ -40,35 +40,36 @@ export default function InvoiceModal({ invoice, onClose }) {
       : 'bg-rosebrand-50 text-rosebrand-700 border-rosebrand-200';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 overflow-y-auto">
-      <div className="w-full max-w-3xl rounded-xl border border-[#F0E2E5] bg-white overflow-hidden print-sheet my-auto">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-zinc-950/50 p-2 sm:p-4 overflow-y-auto overscroll-contain">
+      <div className="w-full max-w-3xl rounded-xl border border-[#F0E2E5] bg-white overflow-hidden print-sheet my-2 sm:my-auto max-h-[94dvh] flex flex-col">
         {/* Action Bar */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#F0E2E5] bg-[#FFF9FA] px-6 py-3.5">
-          <div className="text-sm font-semibold text-zinc-900">
-            Invoice Preview — {invoice.invoiceNumber}
+        <div className="no-print shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#F0E2E5] bg-[#FFF9FA] px-4 sm:px-6 py-3">
+          <div className="text-sm font-semibold text-zinc-900 truncate">
+            Invoice — {invoice.invoiceNumber}
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-zinc-700 hover:bg-zinc-50"
             >
               <Printer className="h-4 w-4" />
-              <span>Print Invoice</span>
+              <span className="hidden sm:inline">Print Invoice</span>
+              <span className="sm:hidden">Print</span>
             </button>
             <button
               type="button"
               disabled={downloading}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rosebrand-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rosebrand-800 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rosebrand-700 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-white hover:bg-rosebrand-800 disabled:opacity-60"
             >
               <Download className="h-4 w-4" />
-              <span>{downloading ? 'Preparing PDF...' : 'Download PDF'}</span>
+              <span>{downloading ? 'Preparing...' : 'PDF'}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100"
+              className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100"
               aria-label="Close invoice preview"
             >
               <X className="h-5 w-5" />
@@ -77,18 +78,18 @@ export default function InvoiceModal({ invoice, onClose }) {
         </div>
 
         {/* Printable Invoice Content */}
-        <div className="p-6 sm:p-8 space-y-6">
+        <div className="p-4 sm:p-8 space-y-5 sm:space-y-6 overflow-y-auto overscroll-contain">
           <div className="flex flex-col sm:flex-row justify-between gap-4 border-b border-zinc-200 pb-5">
             <div className="flex items-start gap-3">
               {settings?.logoDataUrl && (
                 <img
                   src={settings.logoDataUrl}
                   alt="Business Logo"
-                  className="h-14 w-14 rounded-lg object-contain border border-zinc-200"
+                  className="h-12 w-12 sm:h-14 sm:w-14 rounded-lg object-contain border border-zinc-200 shrink-0"
                 />
               )}
-              <div>
-                <h2 className="font-display text-xl font-bold text-rosebrand-800">
+              <div className="min-w-0">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-rosebrand-800">
                   {settings?.businessName || 'PRASHANT ROSE SUPPLIERS'}
                 </h2>
                 <p className="text-sm font-medium text-zinc-700">
@@ -120,19 +121,19 @@ export default function InvoiceModal({ invoice, onClose }) {
               <div className="text-sm text-zinc-600">
                 Time: {formatTime(invoice.invoiceTime)}
               </div>
-              <div className="text-xs text-zinc-400 tabular-nums">
+              <div className="text-xs text-zinc-400 tabular-nums break-all">
                 Txn: {invoice.transactionId}
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-[#F0E2E5] bg-[#FFF9FA] p-4">
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2 min-w-0">
               <div className="text-xs font-medium text-zinc-400">Bill To (Shop)</div>
               <div className="mt-1 text-base font-semibold text-zinc-900">
                 {invoice.shopName}
               </div>
-              <div className="text-sm text-zinc-600">
+              <div className="text-sm text-zinc-600 break-words">
                 Owner: {invoice.shopOwnerName} • {invoice.shopMobile}
               </div>
               {invoice.shopAddress && (
@@ -150,7 +151,7 @@ export default function InvoiceModal({ invoice, onClose }) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[460px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-left text-xs font-semibold text-zinc-500">
                   <th className="py-2.5 pr-3">#</th>

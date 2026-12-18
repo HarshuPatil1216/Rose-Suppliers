@@ -153,7 +153,7 @@ export default function MedicinesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
           Medicine & Fertilizer Management
         </h1>
         <p className="text-sm text-zinc-500 mt-0.5">
@@ -168,7 +168,7 @@ export default function MedicinesPage() {
         </span>
       </div>
 
-      <div className="flex border-b border-[#F0E2E5] gap-6">
+      <div className="flex border-b border-[#F0E2E5] gap-5 sm:gap-6 overflow-x-auto">
         {[
           { key: 'CATALOG', label: `Inventory Catalog (${catalog.length})` },
           { key: 'PURCHASES', label: `Purchases (${purchases.length})` },
@@ -178,7 +178,7 @@ export default function MedicinesPage() {
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${
+            className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
               tab === t.key
                 ? 'border-rosebrand-700 text-rosebrand-800'
                 : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -193,7 +193,7 @@ export default function MedicinesPage() {
         <div className="space-y-5">
           <form
             onSubmit={handleCreateMedicine}
-            className="rounded-xl border border-[#F0E2E5] bg-white p-5 space-y-4"
+            className="rounded-xl border border-[#F0E2E5] bg-white p-4 sm:p-5 space-y-4"
           >
             <h2 className="text-sm font-bold text-zinc-900">Add New Medicine / Fertilizer Item</h2>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
@@ -238,7 +238,7 @@ export default function MedicinesPage() {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
+                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Item</span>
@@ -255,34 +255,55 @@ export default function MedicinesPage() {
                 <div className="text-sm font-medium text-zinc-700">No items in catalog yet</div>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
-                      <th className="py-3 px-5">Name</th>
-                      <th className="py-3 px-4">Category</th>
-                      <th className="py-3 px-4">Unit</th>
-                      <th className="py-3 px-5 text-right">Current Stock</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100">
-                    {catalog.map((m) => (
-                      <tr key={m.id}>
-                        <td className="py-3 px-5 font-semibold text-zinc-900">{m.name}</td>
-                        <td className="py-3 px-4">
-                          <span className="rounded bg-rosebrand-50 px-2 py-0.5 text-xs font-medium text-rosebrand-800">
-                            {labelize(m.category)}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-zinc-600">{m.unit}</td>
-                        <td className="py-3 px-5 text-right font-bold tabular-nums">
+              <>
+                <div className="md:hidden divide-y divide-zinc-100">
+                  {catalog.map((m) => (
+                    <div key={m.id} className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-zinc-900 truncate">{m.name}</div>
+                        <span className="mt-1 inline-block rounded bg-rosebrand-50 px-2 py-0.5 text-xs font-medium text-rosebrand-800">
+                          {labelize(m.category)}
+                        </span>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs text-zinc-400">Stock</div>
+                        <div className="font-bold text-zinc-900 tabular-nums">
                           {formatQty(m.currentStock)} {m.unit}
-                        </td>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
+                        <th className="py-3 px-5">Name</th>
+                        <th className="py-3 px-4">Category</th>
+                        <th className="py-3 px-4">Unit</th>
+                        <th className="py-3 px-5 text-right">Current Stock</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {catalog.map((m) => (
+                        <tr key={m.id}>
+                          <td className="py-3 px-5 font-semibold text-zinc-900">{m.name}</td>
+                          <td className="py-3 px-4">
+                            <span className="rounded bg-rosebrand-50 px-2 py-0.5 text-xs font-medium text-rosebrand-800">
+                              {labelize(m.category)}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-zinc-600">{m.unit}</td>
+                          <td className="py-3 px-5 text-right font-bold tabular-nums">
+                            {formatQty(m.currentStock)} {m.unit}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -292,7 +313,7 @@ export default function MedicinesPage() {
         <div className="space-y-5">
           <form
             onSubmit={handleRecordPurchase}
-            className="rounded-xl border border-[#F0E2E5] bg-white p-5 space-y-4"
+            className="rounded-xl border border-[#F0E2E5] bg-white p-4 sm:p-5 space-y-4"
           >
             <h2 className="text-sm font-bold text-zinc-900">Record Medicine / Fertilizer Purchase</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
@@ -326,29 +347,33 @@ export default function MedicinesPage() {
                   className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-zinc-700 mb-1">Quantity *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  required
-                  value={purchaseForm.quantity}
-                  onChange={(e) => setPurchaseForm({ ...purchaseForm, quantity: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-zinc-700 mb-1">Rate (₹) *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  value={purchaseForm.rate}
-                  onChange={(e) => setPurchaseForm({ ...purchaseForm, rate: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm tabular-nums"
-                />
+              <div className="grid grid-cols-2 sm:contents gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">Quantity *</label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    value={purchaseForm.quantity}
+                    onChange={(e) => setPurchaseForm({ ...purchaseForm, quantity: e.target.value })}
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">Rate (₹) *</label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    required
+                    value={purchaseForm.rate}
+                    onChange={(e) => setPurchaseForm({ ...purchaseForm, rate: e.target.value })}
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm tabular-nums"
+                  />
+                </div>
               </div>
               <div>
                 <div className="text-xs text-zinc-500">Total Amount</div>
@@ -399,7 +424,7 @@ export default function MedicinesPage() {
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
+                className="min-h-[42px] rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
               >
                 Save Purchase
               </button>
@@ -407,53 +432,80 @@ export default function MedicinesPage() {
           </form>
 
           <div className="rounded-xl border border-[#F0E2E5] bg-white overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
-                    <th className="py-3 px-5">Date</th>
-                    <th className="py-3 px-4">Item</th>
-                    <th className="py-3 px-4">Supplier</th>
-                    <th className="py-3 px-4 text-right">Qty</th>
-                    <th className="py-3 px-4 text-right">Rate</th>
-                    <th className="py-3 px-4 text-right">Total</th>
-                    <th className="py-3 px-5 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100">
+            {purchases.length === 0 ? (
+              <div className="p-8 text-center text-sm text-zinc-400">
+                No purchases recorded yet.
+              </div>
+            ) : (
+              <>
+                <div className="md:hidden divide-y divide-zinc-100">
                   {purchases.map((p) => (
-                    <tr key={p.id}>
-                      <td className="py-3 px-5 text-zinc-700">{formatDate(p.purchaseDate)}</td>
-                      <td className="py-3 px-4 font-semibold text-zinc-900">{p.medicineName}</td>
-                      <td className="py-3 px-4 text-zinc-600">{p.supplierName || '—'}</td>
-                      <td className="py-3 px-4 text-right tabular-nums">
-                        {formatQty(p.quantity)} {p.unit}
-                      </td>
-                      <td className="py-3 px-4 text-right tabular-nums">{formatINR(p.rate)}</td>
-                      <td className="py-3 px-4 text-right font-bold text-rosebrand-800 tabular-nums">
-                        {formatINR(p.totalAmount)}
-                      </td>
-                      <td className="py-3 px-5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDelete({ kind: 'PURCHASE', id: p.id })}
-                          className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
+                    <div key={p.id} className="p-4 flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="font-semibold text-zinc-900 truncate">{p.medicineName}</div>
+                        <div className="text-xs text-zinc-500">
+                          {formatDate(p.purchaseDate)}
+                          {p.supplierName ? ` • ${p.supplierName}` : ''}
+                        </div>
+                        <div className="text-xs text-zinc-600 tabular-nums">
+                          {formatQty(p.quantity)} {p.unit} × {formatINR(p.rate)} ={' '}
+                          <strong className="text-rosebrand-800">{formatINR(p.totalAmount)}</strong>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete({ kind: 'PURCHASE', id: p.id })}
+                        className="rounded-lg p-2 text-zinc-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                        aria-label="Delete purchase"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
-                  {purchases.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-zinc-400">
-                        No purchases recorded yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
+                        <th className="py-3 px-5">Date</th>
+                        <th className="py-3 px-4">Item</th>
+                        <th className="py-3 px-4">Supplier</th>
+                        <th className="py-3 px-4 text-right">Qty</th>
+                        <th className="py-3 px-4 text-right">Rate</th>
+                        <th className="py-3 px-4 text-right">Total</th>
+                        <th className="py-3 px-5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {purchases.map((p) => (
+                        <tr key={p.id}>
+                          <td className="py-3 px-5 text-zinc-700">{formatDate(p.purchaseDate)}</td>
+                          <td className="py-3 px-4 font-semibold text-zinc-900">{p.medicineName}</td>
+                          <td className="py-3 px-4 text-zinc-600">{p.supplierName || '—'}</td>
+                          <td className="py-3 px-4 text-right tabular-nums">
+                            {formatQty(p.quantity)} {p.unit}
+                          </td>
+                          <td className="py-3 px-4 text-right tabular-nums">{formatINR(p.rate)}</td>
+                          <td className="py-3 px-4 text-right font-bold text-rosebrand-800 tabular-nums">
+                            {formatINR(p.totalAmount)}
+                          </td>
+                          <td className="py-3 px-5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDelete({ kind: 'PURCHASE', id: p.id })}
+                              className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -462,7 +514,7 @@ export default function MedicinesPage() {
         <div className="space-y-5">
           <form
             onSubmit={handleRecordUsage}
-            className="rounded-xl border border-[#F0E2E5] bg-white p-5 space-y-4"
+            className="rounded-xl border border-[#F0E2E5] bg-white p-4 sm:p-5 space-y-4"
           >
             <h2 className="text-sm font-bold text-zinc-900">Record Farm Application / Usage</h2>
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
@@ -498,6 +550,7 @@ export default function MedicinesPage() {
                 </label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   min="0.01"
                   required
@@ -508,7 +561,7 @@ export default function MedicinesPage() {
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
+                className="min-h-[42px] rounded-lg bg-rosebrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rosebrand-800"
               >
                 Save Usage
               </button>
@@ -526,49 +579,75 @@ export default function MedicinesPage() {
           </form>
 
           <div className="rounded-xl border border-[#F0E2E5] bg-white overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
-                    <th className="py-3 px-5">Usage Date</th>
-                    <th className="py-3 px-4">Item</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4 text-right">Used Quantity</th>
-                    <th className="py-3 px-4">Notes</th>
-                    <th className="py-3 px-5 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100">
+            {usageList.length === 0 ? (
+              <div className="p-8 text-center text-sm text-zinc-400">
+                No usage records yet.
+              </div>
+            ) : (
+              <>
+                <div className="md:hidden divide-y divide-zinc-100">
                   {usageList.map((u) => (
-                    <tr key={u.id}>
-                      <td className="py-3 px-5 text-zinc-700">{formatDate(u.usageDate)}</td>
-                      <td className="py-3 px-4 font-semibold text-zinc-900">{u.medicineName}</td>
-                      <td className="py-3 px-4 text-zinc-600">{labelize(u.category)}</td>
-                      <td className="py-3 px-4 text-right font-semibold tabular-nums">
-                        {formatQty(u.usedQuantity)} {u.unit}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-zinc-500">{u.notes || '—'}</td>
-                      <td className="py-3 px-5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDelete({ kind: 'USAGE', id: u.id })}
-                          className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
+                    <div key={u.id} className="p-4 flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="font-semibold text-zinc-900 truncate">{u.medicineName}</div>
+                        <div className="text-xs text-zinc-500">
+                          {formatDate(u.usageDate)} • {labelize(u.category)}
+                        </div>
+                        <div className="text-xs font-semibold text-zinc-800 tabular-nums">
+                          Used: {formatQty(u.usedQuantity)} {u.unit}
+                        </div>
+                        {u.notes && <div className="text-xs text-zinc-400">{u.notes}</div>}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete({ kind: 'USAGE', id: u.id })}
+                        className="rounded-lg p-2 text-zinc-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                        aria-label="Delete usage entry"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
-                  {usageList.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="p-8 text-center text-zinc-400">
-                        No usage records yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-zinc-200 text-left text-xs font-medium text-zinc-500">
+                        <th className="py-3 px-5">Usage Date</th>
+                        <th className="py-3 px-4">Item</th>
+                        <th className="py-3 px-4">Category</th>
+                        <th className="py-3 px-4 text-right">Used Quantity</th>
+                        <th className="py-3 px-4">Notes</th>
+                        <th className="py-3 px-5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {usageList.map((u) => (
+                        <tr key={u.id}>
+                          <td className="py-3 px-5 text-zinc-700">{formatDate(u.usageDate)}</td>
+                          <td className="py-3 px-4 font-semibold text-zinc-900">{u.medicineName}</td>
+                          <td className="py-3 px-4 text-zinc-600">{labelize(u.category)}</td>
+                          <td className="py-3 px-4 text-right font-semibold tabular-nums">
+                            {formatQty(u.usedQuantity)} {u.unit}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-zinc-500">{u.notes || '—'}</td>
+                          <td className="py-3 px-5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDelete({ kind: 'USAGE', id: u.id })}
+                              className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

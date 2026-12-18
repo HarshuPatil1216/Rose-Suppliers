@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import RoseMark from './components/RoseMark';
 import AppShell from './components/AppShell';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -20,8 +21,10 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FFF9FA] text-sm text-zinc-500">
-        Verifying session...
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#FFF9FA] px-4 text-center">
+        <RoseMark className="h-10 w-10 mb-3 animate-pulse" />
+        <p className="text-sm font-medium text-zinc-700">Verifying session...</p>
+        <p className="text-xs text-zinc-400 mt-1">Connecting to Prashant Rose Suppliers</p>
       </div>
     );
   }
